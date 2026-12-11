@@ -24,6 +24,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openAsar, resolveAsar } from './asar.mjs'
+import { exportNamesOf, primitivesEntry } from './primitives.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const BASELINE = path.join(ROOT, 'tools', 'baseline', 'topbar.json')
@@ -37,6 +38,12 @@ const WATCHED_SLOTS = [
   'conversation.session.header.utilities',
   'conversation.session.header.corner',
   'conversation.session.header',
+  // 0.2.3-alpha.4 起，官方把顶栏的三枚 chip（子智能体 / 后台任务 / 团队）整体搬进
+  // 「会话面板」：面板按钮挂在 header.utilities，内容分节与活动图标在这三个槽里。
+  // 不加进监视名单，它们搬家这件事就只剩「顶栏少了两项」可看，看不到搬去了哪。
+  'conversation.session.panel.activity.icon',
+  'conversation.session.panel.section',
+  'conversation.session.panel.section.actions',
   'plugins.row.config',
   'plugins.detail.section',
   'sidebar.workspaces.directoryFlow',
@@ -107,7 +114,10 @@ function chipSignature(src) {
 
 function fingerprint(asar) {
   const shell = asar.readJSON('package.json')
-  const prim = textOf(asar, `${P}dsh-client-ui-primitives/lib/index.js`) ?? ''
+  // 客户端导出在 0.2.3 起搬到 `exports["./client"]`，包根只剩 Host 的 `apply` ——
+  // 路径按 exports 选，别写死（写死会把「官方搬家」记成「图标全部消失」）。
+  const primEntry = primitivesEntry(asar)
+  const prim = textOf(asar, primEntry.path) ?? ''
   const conv = textOf(asar, `${P}dsh-client-ui-conversation/lib/client.js`) ?? ''
 
   const packages = {}
@@ -145,7 +155,8 @@ function fingerprint(asar) {
   }
 
   const icons = {}
-  for (const name of WATCHED_PRIMITIVES) icons[name] = prim.includes(`const ${name} `)
+  const primExports = exportNamesOf(prim)
+  for (const name of WATCHED_PRIMITIVES) icons[name] = primExports.has(name)
 
   const headerDom = {
     windowDrag: conv.includes('"data-window-drag"'),

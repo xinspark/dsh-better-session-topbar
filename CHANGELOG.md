@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-12
+
+### Changed
+
+- **`require` 口径对齐官方：`…-ui-primitives` → `…-ui-primitives/client`**。0.2.3 起官方把包根 `lib/index.js` 让给 Host 半（从 599,429 B 的客户端全量导出缩成 797 B 的 `function apply() {}`），客户端导出搬到 `exports["./client"]`。两种写法在浏览器里等价（`dsh-client-modules` 的模块 id 就是包名，`resolveModuleId` 会 strip `/client`，0.2.2-rc.5 与 0.2.3-alpha.4 的 loader 都有这段），写 `/client` 是与官方口径一致、且不再依赖「包根正好也指向 client bundle」这件已经不存在的事。渲染冒烟的 stub 同时认两种 specifier。
+- **对账判据不再写死产物路径**：新增 `tools/primitives.mjs`（`primitivesEntry` + `exportNamesOf`）给 `check-instance` 与 `topbar-drift` 共用 —— 文件按 `package.json#exports` 选（有 `./client` 用它），导出名同时认 ESM `export {}` 与 CJS `exports.X =`。此前两个脚本都写死读 `lib/index.js`，升级后把「官方搬家」报成「14 个图标全丢 / icons 全部消失」。
+- **`check:topbar` 的监视面补进会话面板**：`WATCHED_SLOTS` 增加 `conversation.session.panel.activity.icon` / `.section` / `.section.actions` —— 否则官方把三枚 chip 搬进面板这件事，只能看到「顶栏少了两项」，看不到搬去了哪。基线已按 0.2.25-next / 0.2.3-alpha.4 重写。
+
+### Fixed
+
+- **`check:instance` 的两条判据在 0.2.3 上会把「搬家」判成「缺陷」**：primitives 导出（见上）与 chip 文案（jobs 的 8 语言词干随 chip 一起离开顶栏）。后者改成按包判：`chip 是否还注册进 conversation.session.header.actions`，并打出新家（`sub → conversation.session.panel.activity.icon / .section / .section.actions`）。
+- **空过的门如实说空过**：三枚 chip 全部搬走后，本项原本仍会打印「21 个词干均在官方包里命中」——实际上一个都没核。现在写「本版本顶栏已无这 21 个词干可核对（全部搬走）」；结构锚点也在改判后仍真跑一次正则，把「锚点是否还在包里」一并说出来。
+
 ## [2.0.4] - 2026-11-19
 
 ### Changed
@@ -350,3 +363,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Auto compact mode: collapses to icons when the topbar space is tight (hysteresis).
 - Relative-time meta at the row end, covered by the "More" button on hover; touch devices keep the button visible.
 - Built-in zh/en dictionaries following the DSH language switch.
+

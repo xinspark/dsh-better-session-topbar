@@ -33,7 +33,10 @@ function boot({ withMenus, withData }) {
   const modules = {
     react: ReactStub,
     'react-dom': { createPortal: (el) => el },
+    // 两种 specifier 都备着：0.2.3 起官方口径是 `/client`（包根让给 Host 半），
+    // 老内核只有包根 —— stub 跟着认两遍，插件写哪一种都能在这里跑起来。
     '@deepseek-ai/dsh-client-ui-primitives': primitives,
+    '@deepseek-ai/dsh-client-ui-primitives/client': primitives,
   }
   const exportsObj = definition.factory((name) => {
     if (name in modules) return modules[name]

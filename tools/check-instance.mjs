@@ -18,6 +18,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { exportNamesOf, primitivesEntry } from './primitives.mjs'
 // asar 读取与实例发现与 `topbar-drift.mjs` 共用一份（别再各写一套偏移计算）。
 import { openAsar, resolveAsar } from './asar.mjs'
 
@@ -41,10 +42,11 @@ function pluginSource() {
   const raw = fs.readFileSync(path.join(ROOT, 'lib', 'client.js'), 'utf8')
   return raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 }
-// 图标与组件：解析 lib/client.js 里 `require('...ui-primitives')` 的解构块。
+// 图标与组件：解析 lib/client.js 里 `require('...ui-primitives[/client]')` 的解构块。
+// 两种写法都认 —— 0.2.3 起官方口径是 `/client`（包根让给 Host 半），老内核只有包根。
 function pluginPrimitivesImports() {
   const source = pluginSource()
-  const at = source.indexOf("require('@deepseek-ai/dsh-client-ui-primitives')")
+  const at = source.search(/require\('@deepseek-ai\/dsh-client-ui-primitives(?:\/client)?'\)/)
   if (at < 0) fail('lib/client.js no longer requires the primitives package')
   const open = source.lastIndexOf('{', at)
   const close = source.lastIndexOf('}', at)
@@ -54,17 +56,6 @@ function pluginPrimitivesImports() {
     .split(',')
     .map((piece) => piece.replace(/\/\/.*$/gm, '').trim())
     .filter((name) => /^[A-Za-z_$][\w$]*$/.test(name))
-}
-
-function primitivesExports(bundle) {
-  const names = new Set()
-  for (const match of bundle.matchAll(/export\s*\{([^}]*)\}/g)) {
-    for (const piece of match[1].split(',')) {
-      const name = piece.trim().split(/\s+as\s+/).pop()
-      if (name && /^[A-Za-z_$][\w$]*$/.test(name)) names.add(name)
-    }
-  }
-  return names
 }
 
 // 服务方法：抽取插件源码里**真正调用**的 `workspaces.xxx(` / `uiWorkspace.xxx(`，
@@ -151,7 +142,10 @@ function main() {
 
   const convPath = `${P}dsh-client-ui-conversation/lib/client.js`
   const conv = asar.read(convPath) ?? ''
-  const primPath = `${P}dsh-client-ui-primitives/lib/index.js`
+  // 客户端导出在 0.2.3 起搬到 `./client`，包根只剩 Host 的 `apply` —— 路径按
+  // `package.json#exports` 选，别写死（写死就会把「官方搬家」报成「图标全丢」）。
+  const primEntry = primitivesEntry(asar)
+  const primPath = primEntry.path
   const prim = asar.read(primPath) ?? ''
   const uiWsPath = `${P}dsh-client-ui-workspace/lib/client.js`
   const uiWs = asar.read(uiWsPath) ?? ''
@@ -171,13 +165,13 @@ function main() {
 
   // ① 组件与图标：解构出来的每一个名字都必须在 primitives 的导出表里。
   const wanted = pluginPrimitivesImports()
-  const exported = primitivesExports(prim)
+  const exported = exportNamesOf(prim)
   const missing = wanted.filter((name) => !exported.has(name))
   record(
     prim !== '' && exported.size > 0 && missing.length === 0,
     'primitives 导出',
     missing.length === 0
-      ? `${wanted.length}/${wanted.length}（${primPath}，导出表 ${exported.size} 个）`
+      ? `${wanted.length}/${wanted.length}（${primPath}${primEntry.subpath === './client' ? '（exports["./client"]）' : ''}，导出表 ${exported.size} 个）`
       : `缺失 ${missing.length} 个：${missing.join('、')}`,
   )
 
@@ -258,34 +252,67 @@ function main() {
     jobs: rawSources.jobs.toLowerCase(),
     team: rawSources.team.toLowerCase(),
   }
-  // rc.3 起官方把「智能体团队」从顶栏挪到 `…header.actions.subagent.footer`（渲染任务板）：
-  // 包还在，但顶栏里已经没有那枚 chip。判据是「它是否还注册进 header.actions 本身」。
-  const teamStillInHeader = /name:\s*[`"']conversation\.session\.header\.actions[`"']/.test(rawSources.team)
-  const teamRelocated = rawSources.team !== '' && !teamStillInHeader
+  // chip 是否还在顶栏：判据统一成「它的原生包是否还注册进 header.actions 本身」。
+  //   · 0.2.2-rc.3：团队挪去 `…header.actions.subagent.footer`（任务板）；
+  //   · 0.2.3-alpha.4：子智能体 / 后台任务 / 团队**全部**挪去 `conversation.session.panel`
+  //     （activity.icon + section），顶栏 actions 里只剩 agent-preset 与 agent-terminals。
+  // 已搬走的 chip 不再要求「顶栏文案命中」——它们的 t() 已经换了语义（任务板 / 面板标题），
+  // 再按旧词表核对只会把「官方搬家」报成「译文漂移」。
+  // 顶栏为空的词表仍保留在插件里（老内核算），所以这里只跳过、不删除词条。
+  const registeredInHeader = (source) =>
+    /name:\s*[`"']conversation\.session\.header\.actions[`"']/.test(source)
+  const relocated = {}
+  for (const key of Object.keys(rawSources)) {
+    relocated[key] = rawSources[key] !== '' && !registeredInHeader(rawSources[key])
+  }
   const missingHints = []
-  const skippedChips = []
+  const uninstalledChips = []
+  const relocatedChips = []
+  let checkedHints = 0
+  // 已搬走的 chip 要能回答「搬去哪了」—— 只写「已移出顶栏」等于把一条断言换成一句注解
+  // （本项于是在这个版本上什么都没验）。这里把新家一起打出来：注册进
+  // `conversation.session.panel.*` 的哪一条。
+  const NEW_HOME = /name:\s*[`"'](conversation\.session\.panel\.[a-z.]+)[`"']/g
+  const newHomeOf = (source) => {
+    const found = [...source.matchAll(NEW_HOME)].map((m) => m[1])
+    return [...new Set(found)].sort()
+  }
   for (const key of Object.keys(hints.groups)) {
     const source = chipSources[key]
     if (source === undefined) { missingHints.push(`${key}: 未知 chip`); continue }
     // 该 chip 的原生包没装（例如没启 agent-team）：跳过，不把「不存在的 UI」算成失败
-    if (source === '') { skippedChips.push(key); continue }
-    // 已搬出顶栏的那枚不再要求顶栏文案（它的 t("trigger") 现在叫「任务板」，与 chip 无关）
-    if (key === 'team' && teamRelocated) { skippedChips.push('team（已移出顶栏）'); continue }
+    if (source === '') { uninstalledChips.push(key); continue }
+    // 已搬出顶栏的那枚不再要求顶栏文案
+    if (relocated[key]) {
+      const home = newHomeOf(rawSources[key])
+      relocatedChips.push(`${key}${home.length === 0 ? '' : ' → ' + home.join(' / ')}`)
+      continue
+    }
     for (const hint of hints.groups[key]) {
+      checkedHints += 1
       if (!source.includes(hint.toLowerCase())) missingHints.push(`${key}: ${hint}`)
     }
   }
-  const switcherSource = chipSources.sub
-  for (const hint of hints.switcherHints) {
-    if (!switcherSource.includes(hint.toLowerCase())) missingHints.push(`switcher: ${hint}`)
+  // 切换器词干长在子智能体的 trigger 上：那枚 chip 已不在顶栏时，词干自然也不在包里。
+  if (!relocated.sub) {
+    const switcherSource = chipSources.sub
+    for (const hint of hints.switcherHints) {
+      if (!switcherSource.includes(hint.toLowerCase())) missingHints.push(`switcher: ${hint}`)
+    }
   }
   const hintCount = Object.values(hints.groups).reduce((sum, list) => sum + list.length, 0)
-  const skippedNote = skippedChips.length === 0 ? '' : `；未安装跳过：${skippedChips.join('、')}`
+  // 三个 chip 全搬走时，「21 个词干全部命中」是一句空话 —— 如实写「0 个参与核对」。
+  const skippedNote = [
+    uninstalledChips.length === 0 ? '' : `未安装跳过：${uninstalledChips.join('、')}`,
+    relocatedChips.length === 0 ? '' : `已移出顶栏：${relocatedChips.join('、')}`,
+  ].filter((piece) => piece !== '').map((piece) => `；${piece}`).join('')
   record(
     missingHints.length === 0,
     'chip 文案关键字（8 语言）',
     missingHints.length === 0
-      ? `${hintCount} 个 chip 词干 + ${hints.switcherHints.length} 个切换器词干，均在官方包里命中${skippedNote}`
+      ? (checkedHints === 0
+          ? `本版本顶栏已无这 ${hintCount} 个词干可核对（全部搬走）${skippedNote}`
+          : `${checkedHints}/${hintCount} 个 chip 词干${relocated.sub ? '' : ` + ${hints.switcherHints.length} 个切换器词干`}参与核对，均在官方包里命中${skippedNote}`)
       : `未命中：${missingHints.join('、')}${skippedNote}`,
   )
   // 结构锚点：语言无关的那一半。插件的 CHIP_ANCHORS 声明了哪个属性，官方包里就必须还有它。
@@ -297,11 +324,17 @@ function main() {
     const source = chipSources[key]
     if (source === undefined) { anchorMissing.push(`${key}: 未知 chip`); continue }
     if (source === '') { anchorOk.push(`${key}=未安装`); continue }
-    // team 在 rc.3 已搬出顶栏 → 它的容器锚点自然不在顶栏包里，不算失败。
-    if (key === 'team' && teamRelocated) { anchorOk.push(`${key}=已移出顶栏（subagent.footer）`); continue }
     const re = probe.value === null
       ? new RegExp(`["'\`]?${probe.attr}["'\`]?\\s*[:=]`)
       : new RegExp(`${probe.attr}["'\`]?\\s*[:=]\\s*["'\`]${probe.value}["'\`]`)
+    // 已搬出顶栏的 chip → 它的容器锚点自然不在顶栏包里，**不算失败**（按包判、不按名字判）。
+    // 但仍然真的跑一次正则并把结果说出来：锚点若还在包里（0.2.3-alpha.4 的子智能体面板按钮
+    // 就仍带 `aria-haspopup="dialog"`），那就是「将来要适配新家时锚点还可用」的证据；
+    // 直接写一句「已移出顶栏」等于把这条断言换成注解。
+    if (relocated[key]) {
+      anchorOk.push(`${key}=已移出顶栏${re.test(rawSources[key]) ? '（锚点仍在包内）' : '（锚点也不在包内）'}`)
+      continue
+    }
     if (re.test(rawSources[key])) anchorOk.push(`${key}=${probe.attr}${probe.value === null ? '' : '=' + probe.value}`)
     else anchorMissing.push(`${key}: ${probe.attr}${probe.value === null ? '' : '=' + probe.value}`)
   }

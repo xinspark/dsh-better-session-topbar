@@ -14,3 +14,4 @@
 | 08 | [CRLF 按行正则失配](08-CRLF-按行正则失配.md) | 文件被写成 CRLF（仓库存 LF）：按行尾的正则失配、整文件变 diff |
 | 09 | [官方图标与自绘图标重复](09-官方图标与自绘图标重复.md) | 官方后来自己加了 chip 图标，我们那枚补丁变成第二枚 |
 | 10 | [asar 不等于 tarball](10-asar-不等于-tarball.md) | 同版本号下 asar 与 npm tarball 逐字节不同：对账要双侧取 tarball，否则把重建噪声当漂移 |
+| 11 | [primitives 导出搬到 /client](11-primitives-导出搬到-client.md) | 包根让给 Host、导出换 CJS 形态：写死路径的判据会把「官方搬家」报成「图标全丢」 |
