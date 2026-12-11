@@ -151,6 +151,12 @@
   - 门：`npm test` 通过（28 文档）；`check:instance` **19/19**；`check:topbar` 推基线后零差异。
   - 未做：DOM 级实机核对。`bsk` 打开带 token 的地址时会把 query 剥掉（`navigate` 只到 `/`→ `forbidden`），浏览器侧进不去；用户自己的窗口可一眼确认。记录在案，别把它当成「已验收」。
 
+- [x] **v2.0.5 发布（四侧取证，2026-12-12）**：内容 = 对齐 0.2.3-alpha.4（壳 2.0.25-next）—— primitives 导出搬到 `./client` 后的 require 口径、两条对账判据去掉写死路径、chip 判据按包判并打出新家。
+  - **本地**：`package.json` = 2.0.5（`verifiedAgainst` 仍 `0.2.2-rc.5`，alpha 不承诺）；`npm test` 通过（28 文档）；`check:instance` **19/19**；`check:topbar` 零差异；`npm pack` **17 files**，120.5 kB tarball，shasum `206838b3fe25865e43f5e10ee40528f64dc3422c`；annotated tag `v2.0.5` → `bebb447`；profile 经 junction 解析到 2.0.5。
+  - **GitHub**：`main` = `bebb447`（快进自 `0ad29e9`）；tag `v2.0.5` 已推；Release <https://github.com/xinspark/dsh-better-session-topbar/releases/tag/v2.0.5>（非 draft / 非 prerelease，`publishedAt` 2026-12-11T19:52:18Z，正文取 CHANGELOG 2.0.5 节）；CI run `48862714568` success；publish run `48862768879` success，日志含 `package size: 120.5 kB` / `total files: 17` / `Signed provenance statement` / `+ dsh-better-session-topbar@2.0.5`。
+  - **npm**：`dist-tags.latest = 2.0.5`（**发布后约 120 秒**才可见，第 6 次轮询命中）；`dist.shasum = 206838b3…`（与本地 `npm pack` 一致）、`dist.integrity = sha512-5cECl38Rx36XGTu6TohlNU62JdYihHjAXbcDNiTXcjqkfhYATKZBXxDnu/+Zhxf/JK78fRE6e3yyy41/nGzCSg==`、`fileCount 17` / `unpackedSize 324884`；provenance `https://slsa.dev/provenance/v1` + **2 个签名**。下载 tarball 核对 **17/17 文件**与 tag blob 逐字节相同，`lib/client.js` sha256 `bcc994b4…`。
+  - **插件市场**：目录条目无 version 字段，`url` / `name` / `category` 未变，描述仍准确；**本轮不改**，无需 PR。
+
 > **发版通用纪律**：四侧一律以官方源直查为准（npm 用 `registry.npmjs.org`，不要用镜像的 404 判「没发出去」；GitHub 用 API 读 ref/tag/Release/run，别靠页面缓存）。本机镜像与代理配置见私有环境记录。
 
 ## 7. 计划与决策的归属
