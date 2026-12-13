@@ -17,10 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 顶栏 DOM 契约与注入点在新内核上逐字未变，因此**插件运行时代码零改动**：`data-*` 属性集合、四个 header 类名、`renderSlot('conversation.session.header.actions', {})` 的渲染位置与 `kind: list / scope: session` 的槽声明，与 `0.2.3-alpha.4` 完全一致。
 
-### Note
+### Verified
 
-- 本版**没做顶部视觉的实机核对**：实机被 dsh-purge 的首装「用户须知」弹窗挡住，且当时页面未打开会话。已确认的是插件已加载并注入样式、19 项硬契约全 PASS、DOM 契约逐字相同。证据边界写在 `docs/reference/compatibility.md`。
-
+- **实机验收已做（2026-12-13，DOM 级 + 视觉级）**：顶栏面包屑按「工作区图标 / 会话名」渲染（窄窗 877px 下两级都进图标态，`title` 与 `aria-label` 带全名）；工作区下拉出「添加工作区」+ 12 项与会话数；会话下拉出「新会话」+ 当前工作区会话与相对时间；顶栏「⋯」的宿主菜单 portal 到 `document.body` 未被层叠压住；详情页 ⭐ 求星行落在市场「查看仓库↗」上方；配置页两枚模式方块 + 探针日志开关正常。截图存 `docs-private/evidence/2026-12-13-topbar-live/`。
 ## [2.0.5] - 2026-12-12
 
 ### Changed

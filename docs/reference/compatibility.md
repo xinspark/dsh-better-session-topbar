@@ -15,10 +15,13 @@
 > alpha 期间结构随时会改（0.2.3-alpha.4 那一轮就没抬），rc 起结构趋于定稿且已实测对账。抬之前必须同时满足
 > 「`check:instance` 无 FAIL」与「`check:topbar` 零差异」。
 >
-> **2.0.6 的证据边界（如实记）**：19 项硬契约全 PASS、顶栏 DOM 契约（`data-*` 属性集合、四个 header 类名、
-> `renderSlot('conversation.session.header.actions')` 的位置与槽声明）与上一版逐字相同、插件样式已注入运行页面；
-> **但没进入会话核对顶部视觉**——实机被 dsh-purge 的首装「用户须知」弹窗挡住，且当前页面没有打开会话，
-> 顶栏未渲染。这条留给使用者一眼确认，不当成已验收。
+> **2.0.6 的实机验收（2026-12-13 补做，DOM 级 + 视觉级）**：在运行实例的真实页面里逐项确认 ——
+> 顶栏面包屑按「工作区折叠图标 / 会话名」渲染（窄窗 877px 下两级都进图标态，title 与 aria-label 都带全名）；
+> 工作区下拉展开出「添加工作区」+ 12 个工作区与会话数；会话下拉展开出「新会话」+ 当前工作区会话与相对时间；
+> 顶栏「⋯」的宿主菜单 portal 到 document.body、未被外层层叠压住；插件详情页 v2.0.6 的 ⭐ 求星行落在
+> 市场「查看仓库↗」上方（order 80 < 90 生效）；配置页两枚模式方块 + 探针日志开关正常。
+> 证据截图存 docs-private/evidence/2026-12-13-topbar-live/（私有）。
+> 本版本顶栏只剩 agent-preset 与 agent-terminals 两项，插件**无 chip 可装饰** —— 与 SKIP 的判据一致。
 
 > 认版本别看目录名：`app.asar!/package.json` 的 `version` 是**桌面壳**，内核在
 > `dependencies["@deepseek-ai/dsh"]`。两者都从运行实例的 asar 读，不靠猜。

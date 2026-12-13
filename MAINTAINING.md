@@ -164,7 +164,8 @@
   - **官方这轮真变了什么（都不影响插件）**：会话面板再细化一层 —— 三枚 chip 改挂 `conversation.session.panel.activity.item.content` / `.details` / `.actions`（`subagents` / `background-jobs` / `shared-tasks`）；subagent 与 jobs 删掉 `SubagentsSection` / `JobsSection` / `*store`；新包 `dsh-cua`（Computer Use）注册进 `panel.activity.icon`。
   - 改动：`check:instance` 引入 **PASS/FAIL/SKIP 三态**（两项 chip 断言在本版本无有效对象 → SKIP，不再冒充 PASS）；`WATCHED_SLOTS` 补 `activity.item.*` 三槽；基线重写；`dsh.verifiedAgainst` 抬到 `0.3.0-rc.1`（规则：alpha 不抬、rc 及正式版抬）；新经验 `docs/experience/12-搬家的终点也要进监视名单.md`。
   - **包级对账**：17 个接触面双侧 tarball 逐文件 sha256 —— 与上次「只差一个 commit 常量」不同，这轮 15 个包都有代码差异（conversation 20 个文件、subagent 21、session-panel 46、primitives 27）；差异全部落在面板重构与图表层，未触及插件依赖的三条线（槽位 / DOM 锚点 / 服务方法）。
-  - **实机核对的边界（如实记）**：用本地跳转页把 token 带进 Agent Window 成功了（bsk 直接 open 会剥 query），页面已认证、插件样式 `<style data-plugin="dsh-better-session-topbar">` 已注入；但被 dsh-purge 的首装「用户须知」弹窗挡住，且当时页面没有打开会话，**顶栏未渲染**。因此「顶部视觉」这条仍未验收，交给使用者一眼确认。
+  - **实机验收（2026-12-13 补做，DOM 级 + 视觉级）**：用本地跳转页把 token 带进 Agent Window（bsk 直接 open 会剥 query）；用户授权点击 dsh-purge 首装「用户须知」后进入会话视图。确认项：顶栏面包屑 = 工作区折叠图标 + `/` + 会话名（窄窗两级都进图标态，`title`/`aria-label` 带全名）；工作区下拉出「添加工作区」+ 12 项与会话数；会话下拉出「新会话」+ 相对时间；顶栏「⋯」宿主菜单 portal 正常；详情页 ⭐ 求星行在市场「查看仓库↗」上方（order 80 < 90）；配置页两枚模式方块 + 探针开关。截图存 `docs-private/evidence/2026-12-13-topbar-live/`。
+  - **chip 装饰确认为「无目标」**：本版本顶栏只剩 `agent-preset` 与 `agent-terminals`，三枚 chip 全在会话面板 —— 与两条 SKIP 判据一致，不是漏检。
   - 门：`npm test` 通过（28 文档）；`check:instance` **17/19 + 2 SKIP**；`check:topbar` 零差异。
 
 > **发版通用纪律**：四侧一律以官方源直查为准（npm 用 `registry.npmjs.org`，不要用镜像的 404 判「没发出去」；GitHub 用 API 读 ref/tag/Release/run，别靠页面缓存）。本机镜像与代理配置见私有环境记录。
