@@ -132,7 +132,12 @@ function pluginChipHints() {
 // ---- 4. 对账表 -------------------------------------------------------------
 const P = 'node_modules/@deepseek-ai/'
 const results = []
-const record = (ok, title, detail) => results.push({ ok, title, detail })
+const record = (ok, title, detail) => results.push({ state: ok ? 'pass' : 'fail', title, detail })
+// SKIP 是第三种状态，不是「通过」的另一种说法。
+// 起因（0.3.0-rc.1）：三枚 chip 连续两个大版本都不在顶栏，chip 文案与结构锚点两项
+// 一个对象都核不到，却仍打印 PASS —— 那等于用 PASS 表示「没核」，正是本项目反复
+// 吃过亏的「绿只能证明代码与测试一致」。核不到就如实 SKIP，汇总里单列。
+const skip = (title, detail) => results.push({ state: 'skip', title, detail })
 
 function main() {
   const asarPath = resolveAsar({ onFail: fail })
@@ -294,9 +299,11 @@ function main() {
     }
   }
   // 切换器词干长在子智能体的 trigger 上：那枚 chip 已不在顶栏时，词干自然也不在包里。
+  let checkedSwitcher = 0
   if (!relocated.sub) {
     const switcherSource = chipSources.sub
     for (const hint of hints.switcherHints) {
+      checkedSwitcher += 1
       if (!switcherSource.includes(hint.toLowerCase())) missingHints.push(`switcher: ${hint}`)
     }
   }
@@ -306,18 +313,22 @@ function main() {
     uninstalledChips.length === 0 ? '' : `未安装跳过：${uninstalledChips.join('、')}`,
     relocatedChips.length === 0 ? '' : `已移出顶栏：${relocatedChips.join('、')}`,
   ].filter((piece) => piece !== '').map((piece) => `；${piece}`).join('')
-  record(
-    missingHints.length === 0,
-    'chip 文案关键字（8 语言）',
-    missingHints.length === 0
-      ? (checkedHints === 0
-          ? `本版本顶栏已无这 ${hintCount} 个词干可核对（全部搬走）${skippedNote}`
-          : `${checkedHints}/${hintCount} 个 chip 词干${relocated.sub ? '' : ` + ${hints.switcherHints.length} 个切换器词干`}参与核对，均在官方包里命中${skippedNote}`)
-      : `未命中：${missingHints.join('、')}${skippedNote}`,
-  )
+  if (missingHints.length > 0) {
+    record(false, 'chip 文案关键字（8 语言）', `未命中：${missingHints.join('、')}${skippedNote}`)
+  } else if (checkedHints === 0 && checkedSwitcher === 0) {
+    // 一个词干都没核到 → 这不是「通过」，是「本版本没有核对对象」。
+    skip('chip 文案关键字（8 语言）', `本版本顶栏已无这 ${hintCount} 个词干可核对${skippedNote}`)
+  } else {
+    record(
+      true,
+      'chip 文案关键字（8 语言）',
+      `${checkedHints}/${hintCount} 个 chip 词干${checkedSwitcher === 0 ? '' : ` + ${checkedSwitcher} 个切换器词干`}参与核对，均在官方包里命中${skippedNote}`,
+    )
+  }
   // 结构锚点：语言无关的那一半。插件的 CHIP_ANCHORS 声明了哪个属性，官方包里就必须还有它。
   const anchorMissing = []
   const anchorOk = []
+  let anchorChecked = 0
   for (const [key, anchor] of Object.entries(anchors)) {
     const probe = anchorProbe(anchor.selector)
     if (probe === null) { anchorMissing.push(`${key}: 选择器无法翻译（${anchor.selector}）`); continue }
@@ -335,16 +346,18 @@ function main() {
       anchorOk.push(`${key}=已移出顶栏${re.test(rawSources[key]) ? '（锚点仍在包内）' : '（锚点也不在包内）'}`)
       continue
     }
+    anchorChecked += 1
     if (re.test(rawSources[key])) anchorOk.push(`${key}=${probe.attr}${probe.value === null ? '' : '=' + probe.value}`)
     else anchorMissing.push(`${key}: ${probe.attr}${probe.value === null ? '' : '=' + probe.value}`)
   }
-  record(
-    anchorMissing.length === 0,
-    'chip 结构锚点（不依赖语言）',
-    anchorMissing.length === 0
-      ? `${anchorOk.join(' · ')}（锚点出处：${subagentPath}）`
-      : `未命中：${anchorMissing.join('、')}`,
-  )
+  if (anchorMissing.length > 0) {
+    record(false, 'chip 结构锚点（不依赖语言）', `未命中：${anchorMissing.join('、')}（锚点出处：${subagentPath}）`)
+  } else if (anchorChecked === 0) {
+    // 同样：一个锚点都没在顶栏包里核到 → SKIP，不冒充 PASS。
+    skip('chip 结构锚点（不依赖语言）', `${anchorOk.join(' · ')}（锚点出处：${subagentPath}）`)
+  } else {
+    record(true, 'chip 结构锚点（不依赖语言）', `${anchorOk.join(' · ')}（锚点出处：${subagentPath}）`)
+  }
 
   // ⑥ 「添加工作区」交给宿主的两条前提：
   //    目录流占用者（dsh-host-directory-picker-auto）+ 桌面壳的目录选择 preload 桥。
@@ -358,11 +371,20 @@ function main() {
   console.log(`instance: ${shell?.name ?? '?'} ${shell?.version ?? '?'} · harness ${kernel}`)
   console.log(`asar    : ${asarPath}`)
   console.log('')
+  const label = { pass: 'PASS', fail: 'FAIL', skip: 'SKIP' }
   for (const r of results) {
-    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.title.padEnd(width)}  ${r.detail}`)
+    console.log(`${label[r.state]}  ${r.title.padEnd(width)}  ${r.detail}`)
   }
-  const bad = results.filter((r) => !r.ok)
+  const bad = results.filter((r) => r.state === 'fail')
+  const skipped = results.filter((r) => r.state === 'skip')
   console.log('')
+  if (bad.length === 0 && skipped.length > 0) {
+    console.log(
+      `OK: ${results.length - skipped.length}/${results.length} 项对账通过，${skipped.length} 项 SKIP（本版本无有效对象，未核）` +
+      ' —— 零迁移不代表零核对：本脚本核对的就是那几条硬契约',
+    )
+    return 0
+  }
   if (bad.length === 0) {
     console.log(`OK: ${results.length}/${results.length} 项对账通过（零迁移不代表零核对：本脚本核对的就是那几条硬契约）`)
     return 0

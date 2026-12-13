@@ -44,6 +44,11 @@ const WATCHED_SLOTS = [
   'conversation.session.panel.activity.icon',
   'conversation.session.panel.section',
   'conversation.session.panel.section.actions',
+  // 0.3.0-rc.1 起面板再细化一层：每个活动项有 content / details / actions 三个槽，
+  // 子智能体、后台任务、团队都搬到这一层（subagents / background-jobs / shared-tasks）。
+  'conversation.session.panel.activity.item.content',
+  'conversation.session.panel.activity.item.details',
+  'conversation.session.panel.activity.item.actions',
   'plugins.row.config',
   'plugins.detail.section',
   'sidebar.workspaces.directoryFlow',

@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.6] - 2026-12-13
+
+### Changed
+
+- **`check:instance` 引入第三种状态 `SKIP`**：`PASS` / `FAIL` / `SKIP` 三态，汇总写「17/19 项对账通过，2 项 SKIP（本版本无有效对象，未核）」，退出码只看 FAIL。起因是 `chip 文案关键字` 与 `chip 结构锚点` 两项——三枚 chip 连续两个大版本都不在顶栏，一个对象都核不到，却仍打印 `PASS`；用 PASS 表示「没核」比缺一条断言更糟。
+- **`check:topbar` 的监视面跟上官方第二次搬家**：`WATCHED_SLOTS` 增加 `conversation.session.panel.activity.item.content` / `.details` / `.actions`。0.3.0 把会话面板再细化一层，子智能体 / 后台任务 / 团队都挂到 `activity.item.*`；不补这三个槽，`dsh-client-ui-agent-team` 会以「整包消失」的形式出现在差异里（它只是搬到了名单外）。基线重写为 `2.0.27-next / 0.3.0-rc.1`。
+- **`dsh.verifiedAgainst` 抬到 `0.3.0-rc.1`**（2.0.5 时停在 `0.2.2-rc.5`）。规则定清楚：**alpha 不抬、rc 及正式版抬**；抬之前必须同时满足「`check:instance` 无 FAIL」与「`check:topbar` 零差异」。README 中英「验证基线」与 Issue 模板占位同步。
+
+### Fixed
+
+- 顶栏 DOM 契约与注入点在新内核上逐字未变，因此**插件运行时代码零改动**：`data-*` 属性集合、四个 header 类名、`renderSlot('conversation.session.header.actions', {})` 的渲染位置与 `kind: list / scope: session` 的槽声明，与 `0.2.3-alpha.4` 完全一致。
+
+### Note
+
+- 本版**没做顶部视觉的实机核对**：实机被 dsh-purge 的首装「用户须知」弹窗挡住，且当时页面未打开会话。已确认的是插件已加载并注入样式、19 项硬契约全 PASS、DOM 契约逐字相同。证据边界写在 `docs/reference/compatibility.md`。
+
 ## [2.0.5] - 2026-12-12
 
 ### Changed

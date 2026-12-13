@@ -1,13 +1,13 @@
 {
   "instance": {
-    "shell": "2.0.25-next",
-    "kernel": "0.2.3-alpha.4",
-    "asarSha": "b2c0dc99e20c8ce1"
+    "shell": "2.0.27-next",
+    "kernel": "0.3.0-rc.1",
+    "asarSha": "fe160979be6e4799"
   },
   "headerDom": {
     "windowDrag": true,
-    "headerActionsClass": "yYNfIq",
-    "crumbsClass": "yYNfIq"
+    "headerActionsClass": "wbbnAa",
+    "crumbsClass": "wbbnAa"
   },
   "slots": {
     "conversation.session.header.actions": {
@@ -26,9 +26,7 @@
       "mentionedBy": []
     },
     "conversation.session.header.lineage": {
-      "owners": [
-        "dsh-client-ui-subagent#subagents@200"
-      ],
+      "owners": [],
       "mentionedBy": [
         "dsh-client-ui-subagent",
         "dsh-cordis-client-runner"
@@ -62,27 +60,20 @@
       ]
     },
     "conversation.session.panel.activity.icon": {
-      "owners": [
-        "dsh-client-ui-jobs#background-jobs@300"
-      ],
+      "owners": [],
       "mentionedBy": [
         "dsh-client-ui-jobs",
         "dsh-client-ui-subagent",
-        "dsh-cordis-client-runner"
+        "dsh-cordis-client-runner",
+        "dsh-cua"
       ]
     },
     "conversation.session.panel.section": {
       "owners": [
-        "dsh-client-ui-agent-team#shared-tasks@250",
-        "dsh-client-ui-jobs#background-jobs@300",
-        "dsh-client-ui-subagent#subagents@200",
         "dsh-experimental-client-ui-forge#change-requests@100"
       ],
       "mentionedBy": [
-        "dsh-client-ui-agent-team",
-        "dsh-client-ui-jobs",
         "dsh-client-ui-session-panel",
-        "dsh-client-ui-subagent",
         "dsh-cordis-client-runner",
         "dsh-experimental-client-ui-forge"
       ]
@@ -92,10 +83,30 @@
         "dsh-experimental-client-ui-forge#forge.checkout@-"
       ],
       "mentionedBy": [
-        "dsh-client-ui-agent-team",
-        "dsh-client-ui-subagent",
         "dsh-cordis-client-runner",
         "dsh-experimental-client-ui-forge"
+      ]
+    },
+    "conversation.session.panel.activity.item.content": {
+      "owners": [],
+      "mentionedBy": [
+        "dsh-client-ui-agent-team",
+        "dsh-client-ui-jobs",
+        "dsh-cordis-client-runner"
+      ]
+    },
+    "conversation.session.panel.activity.item.details": {
+      "owners": [],
+      "mentionedBy": [
+        "dsh-client-ui-jobs",
+        "dsh-cordis-client-runner"
+      ]
+    },
+    "conversation.session.panel.activity.item.actions": {
+      "owners": [],
+      "mentionedBy": [
+        "dsh-client-ui-subagent",
+        "dsh-cordis-client-runner"
       ]
     },
     "plugins.row.config": {
@@ -147,19 +158,17 @@
     },
     "dsh-client-ui-agent-team": {
       "slots": [
-        "conversation.session.panel.section",
-        "conversation.session.panel.section.actions"
+        "conversation.session.panel.activity.item.content"
       ],
       "registrations": [
-        "conversation.session.panel.section#-@-",
-        "conversation.session.panel.section#shared-tasks@250",
-        "conversation.session.panel.section.actions#-@-"
+        "conversation.session.panel.activity.item.content#-@-",
+        "conversation.session.panel.activity.item.content#-@-"
       ],
       "chip": {
         "popups": [],
         "activityIcons": [],
         "hasActivitySlot": false,
-        "hasStateDot": true,
+        "hasStateDot": false,
         "countDataMarkers": [],
         "i18nKeys": [
           "row"
@@ -208,13 +217,16 @@
     "dsh-client-ui-jobs": {
       "slots": [
         "conversation.session.panel.activity.icon",
-        "conversation.session.panel.section"
+        "conversation.session.panel.activity.item.content",
+        "conversation.session.panel.activity.item.details"
       ],
       "registrations": [
         "conversation.session.panel.activity.icon#-@-",
-        "conversation.session.panel.activity.icon#background-jobs@300",
-        "conversation.session.panel.section#-@-",
-        "conversation.session.panel.section#background-jobs@300"
+        "conversation.session.panel.activity.icon#-@-",
+        "conversation.session.panel.activity.item.content#-@-",
+        "conversation.session.panel.activity.item.content#-@-",
+        "conversation.session.panel.activity.item.details#-@-",
+        "conversation.session.panel.activity.item.details#-@-"
       ],
       "chip": {
         "popups": [],
@@ -222,13 +234,7 @@
         "hasActivitySlot": false,
         "hasStateDot": true,
         "countDataMarkers": [],
-        "i18nKeys": [
-          "row",
-          "row.collapseAria",
-          "row.expandAria",
-          "rowInteractive",
-          "rowLine"
-        ]
+        "i18nKeys": []
       }
     },
     "dsh-client-ui-schedule": {
@@ -281,7 +287,39 @@
         "hasStateDot": true,
         "countDataMarkers": [],
         "i18nKeys": [
+          "activity.badge.total",
+          "activity.duration.days",
+          "activity.duration.hours",
+          "activity.duration.minutes",
+          "activity.duration.seconds",
+          "activity.fold.less",
+          "activity.fold.more",
+          "activity.fold.name",
+          "activity.relative.days",
+          "activity.relative.hours",
+          "activity.relative.minutes",
+          "activity.relative.months",
+          "activity.relative.now",
+          "activity.relative.years",
+          "activity.status.attention",
+          "activity.status.canceled",
+          "activity.status.done",
+          "activity.status.failed",
+          "activity.status.inactive",
+          "activity.status.running",
+          "activity.status.waiting",
+          "activity.stop",
+          "activity.stop.aria",
+          "activity.stop.confirm",
+          "activity.stop.failed",
+          "activity.stop.stopping",
+          "activity.tokens.million",
+          "activity.tokens.thousand",
+          "activity.tokens.total",
           "count",
+          "rowBody",
+          "rowInteractive",
+          "rowLine",
           "trigger"
         ]
       }
@@ -330,17 +368,15 @@
       "slots": [
         "conversation.session.header.lineage",
         "conversation.session.panel.activity.icon",
-        "conversation.session.panel.section",
-        "conversation.session.panel.section.actions"
+        "conversation.session.panel.activity.item.actions"
       ],
       "registrations": [
         "conversation.session.header.lineage#-@-",
-        "conversation.session.header.lineage#subagents@200",
+        "conversation.session.header.lineage#-@-",
         "conversation.session.panel.activity.icon#-@-",
         "conversation.session.panel.activity.icon#-@-",
-        "conversation.session.panel.section#-@-",
-        "conversation.session.panel.section#subagents@200",
-        "conversation.session.panel.section.actions#-@-"
+        "conversation.session.panel.activity.item.actions#-@-",
+        "conversation.session.panel.activity.item.actions#-@-"
       ],
       "chip": {
         "popups": [
@@ -372,6 +408,9 @@
         "conversation.session.header.lineage",
         "conversation.session.header.utilities",
         "conversation.session.panel.activity.icon",
+        "conversation.session.panel.activity.item.actions",
+        "conversation.session.panel.activity.item.content",
+        "conversation.session.panel.activity.item.details",
         "conversation.session.panel.section",
         "conversation.session.panel.section.actions",
         "plugins.detail.section",
@@ -391,6 +430,12 @@
         "conversation.session.header.utilities#-@-",
         "conversation.session.panel.activity.icon#-@-",
         "conversation.session.panel.activity.icon#-@-",
+        "conversation.session.panel.activity.item.actions#-@-",
+        "conversation.session.panel.activity.item.actions#-@-",
+        "conversation.session.panel.activity.item.content#-@-",
+        "conversation.session.panel.activity.item.content#-@-",
+        "conversation.session.panel.activity.item.details#-@-",
+        "conversation.session.panel.activity.item.details#-@-",
         "conversation.session.panel.section#-@-",
         "conversation.session.panel.section.actions#-@-",
         "conversation.session.panel.section.actions#-@-",
@@ -407,6 +452,34 @@
         "hasStateDot": false,
         "countDataMarkers": [],
         "i18nKeys": []
+      }
+    },
+    "dsh-cua": {
+      "slots": [
+        "conversation.session.panel.activity.icon"
+      ],
+      "registrations": [
+        "conversation.session.panel.activity.icon#-@-",
+        "conversation.session.panel.activity.icon#-@-"
+      ],
+      "chip": {
+        "popups": [],
+        "activityIcons": [],
+        "hasActivitySlot": false,
+        "hasStateDot": false,
+        "countDataMarkers": [],
+        "i18nKeys": [
+          "row.failed",
+          "row.failedWith",
+          "row.imageSize",
+          "row.input",
+          "row.inspect",
+          "row.output",
+          "row.preparing",
+          "row.running",
+          "row.stopped",
+          "row.title"
+        ]
       }
     },
     "dsh-experimental-client-ui-forge": {
@@ -469,7 +542,6 @@
           "rowLabel",
           "rowTrailing",
           "rowValue",
-          "rowWide",
           "rows",
           "trigger",
           "triggerChevron",
