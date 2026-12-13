@@ -168,6 +168,12 @@
   - **chip 装饰确认为「无目标」**：本版本顶栏只剩 `agent-preset` 与 `agent-terminals`，三枚 chip 全在会话面板 —— 与两条 SKIP 判据一致，不是漏检。
   - 门：`npm test` 通过（28 文档）；`check:instance` **17/19 + 2 SKIP**；`check:topbar` 零差异。
 
+- [x] **v2.0.6 发布（四侧取证，2026-12-13）**：内容 = 对齐 0.3.0-rc.1（壳 2.0.27-next）—— `check:instance` 三态、`WATCHED_SLOTS` 跟上面板搬家、基线重写、`verifiedAgainst` 抬到 rc。
+  - **本地**：`package.json` = 2.0.6（`verifiedAgainst: 0.3.0-rc.1`）；`npm test` 通过（29 文档）；`check:instance` **17/19 + 2 SKIP**；`check:topbar` 零差异；`npm pack` **17 files**，121.4 kB，shasum `b3ab288de29a0f1235766636a6b5822b2556e6f5`；annotated tag `v2.0.6` → `c861e78`；profile 经 junction 解析到 2.0.6。
+  - **GitHub**：`main` = `c861e78`（快进自 `9ffb425`）；tag `v2.0.6` 已推；Release <https://github.com/xinspark/dsh-better-session-topbar/releases/tag/v2.0.6>（非 draft / 非 prerelease，`publishedAt` 2026-12-13T09:27:29Z，正文取 CHANGELOG 2.0.6 节）；CI run `49092704372` success；publish run `49092723085` success，日志含 `121.4 kB` / `17 files` / `Signed provenance statement` / `+ dsh-better-session-topbar@2.0.6`。
+  - **npm**：`dist-tags.latest = 2.0.6`（**发布后约 40 秒**可见，比上轮的 120 秒快）；`dist.shasum = b3ab288d…`（与本地 `npm pack` 一致）、`integrity = sha512-KXvAm/v5z0QC5kK7R3iss/UDOx9R1VHw0VqahXdLOFvVETUxUNWVPNTliEVRVAa84jwnYkvsRNo35y7Jecc6AQ==`、`fileCount 17` / `unpackedSize 327032`、`gitHead c861e788…`（= tag 指向的提交）、provenance `https://slsa.dev/provenance/v1` + 2 个签名。下载 tarball 核对 **17/17 文件**与 tag blob 逐字节相同，`lib/client.js` sha256 `bcc994b4…`（与 2.0.5 相同 —— 本轮代码确实零改动）。
+  - **插件市场**：目录条目无 version 字段，`url` / `name` / `category` 未变，描述仍准确；**本轮不改**，无需 PR。
+  - **一处观察**：GitHub REST 在 `gh release create` 之后有过一小段 EOF / `release not found` 抖动（约 20 秒），重试即恢复 —— 判「发没发出去」时别只凭一次 API 失败。
 > **发版通用纪律**：四侧一律以官方源直查为准（npm 用 `registry.npmjs.org`，不要用镜像的 404 判「没发出去」；GitHub 用 API 读 ref/tag/Release/run，别靠页面缓存）。本机镜像与代理配置见私有环境记录。
 
 ## 7. 计划与决策的归属
