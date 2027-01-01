@@ -174,6 +174,14 @@
   - **npm**：`dist-tags.latest = 2.0.6`（**发布后约 40 秒**可见，比上轮的 120 秒快）；`dist.shasum = b3ab288d…`（与本地 `npm pack` 一致）、`integrity = sha512-KXvAm/v5z0QC5kK7R3iss/UDOx9R1VHw0VqahXdLOFvVETUxUNWVPNTliEVRVAa84jwnYkvsRNo35y7Jecc6AQ==`、`fileCount 17` / `unpackedSize 327032`、`gitHead c861e788…`（= tag 指向的提交）、provenance `https://slsa.dev/provenance/v1` + 2 个签名。下载 tarball 核对 **17/17 文件**与 tag blob 逐字节相同，`lib/client.js` sha256 `bcc994b4…`（与 2.0.5 相同 —— 本轮代码确实零改动）。
   - **插件市场**：目录条目无 version 字段，`url` / `name` / `category` 未变，描述仍准确；**本轮不改**，无需 PR。
   - **一处观察**：GitHub REST 在 `gh release create` 之后有过一小段 EOF / `release not found` 抖动（约 20 秒），重试即恢复 —— 判「发没发出去」时别只凭一次 API 失败。
+- [x] **实例更新对账：0.3.0-rc.1 → 0.4.0-rc.2（壳 2.0.27-next → 2.0.32-next，2027-01-01）**：跨 minor，**插件运行时代码零改动**，纯声明式抬基线 → 2.0.7。
+  - 认版本：`2.0.32-next` / `0.4.0-rc.2` / asar `fce730189f237cfd`。`check:instance` **17/19 + 2 SKIP**（与 2.0.6 同；chip 两项在本版本无对象）；`check:topbar` 首轮 **16 处**差异，判读后推基线 → 零差异。
+  - 判读：3 处实例身份；2 处 CSS-Modules 前缀 `wbbnAa` → `sGmPkG`（`_headerActions` / `_crumbs` 片段仍在）；1 处 session-panel i18n 键顺移并新增 `counted`；新增包 `dsh-client-ui-worktree`（新会话 Git worktree 选项）注册 `plugins.row.config`，key `dsh-client-ui-worktree#…` 不冲突；forge 两条注册消失；`mentionedBy` 重排。**顶栏槽位与注册者（header.actions：agent-preset@-10 + agent-terminals；utilities：schedule@-5 / session-panel@-10 / liveshare@-7）全部未变**。
+  - 额外核对：`renderSlot('conversation.session.header.actions', {})` 仍在 `headerActions` 容器里、槽声明 `kind: list, scope: session`；`useContextMenu` / `getTriggerProps` 仍在；`configForms` / `shortcuts` 服务仍在；conversation 的 data-* 集合少 `data-slot` / `data-slot-factory-children`（仍由 ui-renderer 等发出）、多 `data-composer-session`，与插件依赖无关。
+  - 改动：`tools/baseline/topbar.json` 推新基线；`dsh.verifiedAgainst` 抬到 `0.4.0-rc.2`（alpha 不抬、rc 抬）；版本 2.0.7；README 中英基线、Issue 模板、compatibility、testing、CHANGELOG 同步。
+  - **实机验收（2027-01-01，DOM 级 + 视觉级）**：用本地跳转页把 token 带进 Agent Window，代点 dsh-purge 首装「用户须知」后进入会话视图。确认：顶栏面包屑（1542px 文本态：工作区图标 + `dsh-win-pwsh7` + `/` + 会话图标 + 会话标题 + 「创造模式」）；工作区下拉（添加工作区 + 13 项与会话数）；会话下拉（新会话 + 当前会话与相对时间）；顶栏「更多操作」宿主菜单 portal 正常；插件详情页 v2.0.7 的 ⭐ 求星行在市场「查看仓库↗」上方；配置页两枚模式方块 + 探针开关。截图存 `docs-private/evidence/2027-01-01-topbar-live/`。
+  - 门：`npm test` 通过（29 文档）；`check:instance` 17/19 + 2 SKIP；`check:topbar` 零差异。
+
 > **发版通用纪律**：四侧一律以官方源直查为准（npm 用 `registry.npmjs.org`，不要用镜像的 404 判「没发出去」；GitHub 用 API 读 ref/tag/Release/run，别靠页面缓存）。本机镜像与代理配置见私有环境记录。
 
 ## 7. 计划与决策的归属

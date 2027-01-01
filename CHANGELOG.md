@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.7] - 2027-01-01
+
+### Changed
+
+- **版本基线抬到 DSH NEXT 2.0.32-next / Harness 0.4.0-rc.2**（`dsh.verifiedAgainst` 从 `0.3.0-rc.1` 抬到 `0.4.0-rc.2`；README 中英验证基线、Issue 模板占位、`docs/reference/compatibility.md` 同步）。对账结论：**插件代码零改动** —— 顶栏相关的槽位与注册者（`header.actions`：`agent-preset@-10` + `agent-terminals`；`header.utilities`：`schedule@-5` / `session-panel@-10` / `liveshare@-7`）、chip 结构锚点、activity 图标、计数标记、i18n 键、顶栏 DOM 锚点、15 个 primitives 图标全部未变。
+- **`tools/baseline/topbar.json` 推新基线**：`check:topbar` 报的 16 处差异里 3 处是实例身份（壳 / 内核 / asar sha），2 处是 CSS-Modules 前缀重建噪声（`wbbnAa` → `sGmPkG`），其余是 `session-panel` 的 i18n 键顺移并新增 `counted`、新包 `dsh-client-ui-worktree`（新会话 Git worktree 选项，注册 `plugins.row.config`，key 为 `dsh-client-ui-worktree#…`，与本插件的 `dsh-better-session-topbar#…` 不冲突）、`forge` 实验包两条注册消失、`mentionedBy` 重排 —— 均不影响本插件。`check:instance` **17/19 + 2 SKIP**（与 2.0.6 相同：chip 两项在本版本无对象）。
+
+
+### Verified
+
+- **实机验收（2027-01-01，DOM 级 + 视觉级）**：顶栏面包屑（文本态：工作区图标 + 工作区名 + `/` + 会话图标 + 会话标题）、工作区下拉（添加工作区 + 13 项与会话数）、会话下拉（新会话 + 当前会话与相对时间）、顶栏「更多操作」宿主菜单（portal 正常）、插件详情页 ⭐ 求星行在市场「查看仓库↗」上方、配置页两枚模式方块 + 探针日志开关。截图存 `docs-private/evidence/2027-01-01-topbar-live/`。
+
 ## [2.0.6] - 2026-12-13
 
 ### Changed

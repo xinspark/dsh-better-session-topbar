@@ -1,13 +1,13 @@
 {
   "instance": {
-    "shell": "2.0.27-next",
-    "kernel": "0.3.0-rc.1",
-    "asarSha": "fe160979be6e4799"
+    "shell": "2.0.32-next",
+    "kernel": "0.4.0-rc.2",
+    "asarSha": "fce730189f237cfd"
   },
   "headerDom": {
     "windowDrag": true,
-    "headerActionsClass": "wbbnAa",
-    "crumbsClass": "wbbnAa"
+    "headerActionsClass": "sGmPkG",
+    "crumbsClass": "sGmPkG"
   },
   "slots": {
     "conversation.session.header.actions": {
@@ -112,6 +112,7 @@
     "plugins.row.config": {
       "owners": [],
       "mentionedBy": [
+        "dsh-client-ui-worktree",
         "dsh-cordis-client-runner",
         "dsh-experimental-client-ui-forge"
       ]
@@ -317,6 +318,7 @@
           "activity.tokens.thousand",
           "activity.tokens.total",
           "count",
+          "counted",
           "rowBody",
           "rowInteractive",
           "rowLine",
@@ -396,6 +398,28 @@
           "switcherRoot",
           "switcherTitle",
           "switcherTrigger"
+        ]
+      }
+    },
+    "dsh-client-ui-worktree": {
+      "slots": [
+        "plugins.row.config"
+      ],
+      "registrations": [
+        "plugins.row.config#-@-",
+        "plugins.row.config#-@-"
+      ],
+      "chip": {
+        "popups": [
+          "menu"
+        ],
+        "activityIcons": [],
+        "hasActivitySlot": false,
+        "hasStateDot": true,
+        "countDataMarkers": [],
+        "i18nKeys": [
+          "row",
+          "rows"
         ]
       }
     },
@@ -492,8 +516,6 @@
         "conversation.session.panel.section#-@-",
         "conversation.session.panel.section#change-requests@100",
         "conversation.session.panel.section.actions#forge.checkout@-",
-        "plugins.row.config#-@-",
-        "plugins.row.config#-@-",
         "plugins.row.config#-@-",
         "plugins.row.config#-@-"
       ],
