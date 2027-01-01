@@ -182,6 +182,12 @@
   - **实机验收（2027-01-01，DOM 级 + 视觉级）**：用本地跳转页把 token 带进 Agent Window，代点 dsh-purge 首装「用户须知」后进入会话视图。确认：顶栏面包屑（1542px 文本态：工作区图标 + `dsh-win-pwsh7` + `/` + 会话图标 + 会话标题 + 「创造模式」）；工作区下拉（添加工作区 + 13 项与会话数）；会话下拉（新会话 + 当前会话与相对时间）；顶栏「更多操作」宿主菜单 portal 正常；插件详情页 v2.0.7 的 ⭐ 求星行在市场「查看仓库↗」上方；配置页两枚模式方块 + 探针开关。截图存 `docs-private/evidence/2027-01-01-topbar-live/`。
   - 门：`npm test` 通过（29 文档）；`check:instance` 17/19 + 2 SKIP；`check:topbar` 零差异。
 
+- [x] **v2.0.7 发布（四侧取证，2027-01-01）**：内容 = 对齐 DSH `0.4.0-rc.2`（壳 2.0.32-next）—— 纯声明式基线更新，插件代码零改动。
+  - **本地**：`package.json` = 2.0.7（`verifiedAgainst: 0.4.0-rc.2`）；`npm test` 通过（29 文档）；`check:instance` **17/19 + 2 SKIP**；`check:topbar` 零差异；`npm pack` **17 files**，121.9 kB，shasum `439599d03764d94023104014b7d951adb04ca06a`；annotated tag `v2.0.7` → `6fcecf9`；profile 经 junction 解析到 2.0.7。
+  - **GitHub**：`main` = `6fcecf9`（快进自 `b2afeb2`）；tag `v2.0.7` 已推；Release <https://github.com/xinspark/dsh-better-session-topbar/releases/tag/v2.0.7>（非 draft / 非 prerelease，`publishedAt` 2027-01-01T08:40:45Z，正文取 CHANGELOG 2.0.7 节）；CI run `53114442989` success；publish run `53114468871` success，日志含 `121.9 kB` / `17 files` / `Signed provenance statement` / `+ dsh-better-session-topbar@2.0.7`。
+  - **npm**：`dist-tags.latest = 2.0.7`（首查即 200，约 1 分钟可见）；`dist.shasum = 439599d0…`（与本地 `npm pack` 一致）、`integrity = sha512-GkW2TD6jZ9N7vYIk5yZ8rDHweupW6o7FyE1+h0NZdX0bkBz0TzlUpU1YPLerzKVsvR4CeA5VUh2ERTA6wTIKWg==`、`fileCount 17` / `unpackedSize 328837`、`gitHead 6fcecf9c…`（= tag 指向的提交）、provenance `https://slsa.dev/provenance/v1` + 2 个签名。下载 tarball 核对 **17/17 文件**与 tag blob 逐字节相同，`lib/client.js` sha256 `bcc994b4…`（与 2.0.5/2.0.6 相同 —— 本轮代码确实零改动）。
+  - **插件市场**：目录条目无 version 字段，`url` / `name` / `category` 未变，描述仍准确；**本轮不改**，无需 PR。
+
 > **发版通用纪律**：四侧一律以官方源直查为准（npm 用 `registry.npmjs.org`，不要用镜像的 404 判「没发出去」；GitHub 用 API 读 ref/tag/Release/run，别靠页面缓存）。本机镜像与代理配置见私有环境记录。
 
 ## 7. 计划与决策的归属
